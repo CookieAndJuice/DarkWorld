@@ -245,7 +245,17 @@ void UDWPlayerLookComponent::ChangeLockOnTarget(FVector2D InLookVector)
 
 void UDWPlayerLookComponent::UpdateLockOn(float DeltaTime)
 {
-	if (!IsValid(LockOnTarget)) return;
+	if (!IsValid(LockOnTarget))
+	{
+		LockOffCamera();
+		return;
+	}
+	
+	if (!IsTargetInLockOnDistance())
+	{
+		LockOffCamera();
+		return;
+	}
 	
 	if (USceneComponent* Anchor = IDWLockOnInterface::ResolveLockOnAnchorComponent(LockOnTarget))
 	{
@@ -384,4 +394,9 @@ bool UDWPlayerLookComponent::IsInCameraViewport(APlayerController* PC, AActor* T
 	}
 	
 	return true;
+}
+
+bool UDWPlayerLookComponent::IsTargetInLockOnDistance()
+{
+	return FVector::Dist(LockOnTarget->GetActorLocation(), Owner->GetActorLocation()) <= FindTargetMaxRange;
 }

@@ -54,6 +54,7 @@ protected:
 	void FindNearTargets(float ViewRange, TArray<FOverlapResult>& OutEnemyResults);
 	bool FindLockOnTarget(const TArray<FOverlapResult>& InEnemyResults);
 	bool IsInCameraViewport(APlayerController* PC, AActor* Target, FVector2D& ScreenPos, const FVector2D& ViewportSize);
+	bool IsTargetInLockOnDistance();
 	
 private:
 	UPROPERTY()
