@@ -2,6 +2,15 @@
 
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
+## 작업 지침
+
+- 모든 답변은 한국어로 작성한다.
+- 코드 작성 전에 기존 코드의 구조를 분석한다.
+- 사용자의 승인 없이 아키텍처를 변경하지 않는다.
+- 버그 발생 시 구현 방식을 변경하기 전에 원인을 분석한다.
+- 요청하지 않은 기능은 구현하지 않는다.
+- 사용자가 지시하지 않은 행동(구현 방법만 상의했는데 코드 구현하는 행동 등)은 하지 않는다.
+
 ## Project
 
 **DarkWorld** — UE 5.7, single C++ runtime module, Soulslike 3rd-person action RPG. Engine version is set in `DarkWorld.uproject`.
