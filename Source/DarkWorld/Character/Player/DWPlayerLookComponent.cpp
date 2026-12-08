@@ -5,6 +5,7 @@
 
 #include "EnhancedInputComponent.h"
 #include "Character/Base/DWCharacterBase.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/OverlapResult.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Helper/DWCollisionName.h"
@@ -51,7 +52,7 @@ void UDWPlayerLookComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 	if (bIsLockOn)
 	{
 		// 타겟에게 플레이어 시야가 고정된다.
-		UpdateLockOnRotation(DeltaTime);
+		UpdateLockOn(DeltaTime);
 	}
 	if (bIsFacingForward)
 	{
@@ -66,6 +67,12 @@ void UDWPlayerLookComponent::SetInputBinding(class UEnhancedInputComponent* Inpu
 	InputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &UDWPlayerLookComponent::InputLook);
 	InputComponent->BindAction(LookAction, ETriggerEvent::Completed, this, &UDWPlayerLookComponent::InputLookCompleted);
 	InputComponent->BindAction(LockOnAction, ETriggerEvent::Triggered, this, &UDWPlayerLookComponent::InputLockOn);
+}
+
+void UDWPlayerLookComponent::SetLockOnWidgetComponent(class UWidgetComponent* InWidgetComponent)
+{
+	checkf(InWidgetComponent != nullptr, TEXT("LockOnWidgetComponent must be assigned before BeginPlay."));
+	LockOnWidgetComponent = InWidgetComponent;
 }
 
 void UDWPlayerLookComponent::InputLook(const FInputActionValue& Value)
@@ -135,27 +142,17 @@ void UDWPlayerLookComponent::LockOnCamera()
 	// Control 설정 변경
 	Owner->GetCharacterMovement()->bOrientRotationToMovement = false;
 	// 락온 UI 생성
-	SetLockOnUI(LockOnTarget, true);
+	LockOnWidgetComponent->SetVisibility(true);
 }
 
 void UDWPlayerLookComponent::LockOffCamera()
 {
 	// 락온 UI 해제
-	SetLockOnUI(LockOnTarget, false);
+	LockOnWidgetComponent->SetVisibility(false);
 	// 락온 해제
 	bIsLockOn = false;
 	LockOnTarget = nullptr;
 	Owner->GetCharacterMovement()->bOrientRotationToMovement = true;
-}
-
-void UDWPlayerLookComponent::SetLockOnUI(AActor* Target, bool bVisible)
-{
-	// 락온 UI Visible / Invisible
-	IDWLockOnInterface* LockOnTargetInterface = Cast<IDWLockOnInterface>(Target);
-	if (LockOnTargetInterface != nullptr)
-	{
-		LockOnTargetInterface->SetLockOnUIVisibility(bVisible);
-	}
 }
 
 void UDWPlayerLookComponent::ChangeLockOnTarget(FVector2D InLookVector)
@@ -207,13 +204,28 @@ void UDWPlayerLookComponent::ChangeLockOnTarget(FVector2D InLookVector)
 	{
 		// 같은 방향 중 현재 타겟에 가장 가까운 액터 정하기
 		AActor* Target = OverlapResult.GetActor();
+		if (!IsValid(Target))
+		{
+			continue;
+		}
+		
+		// IDWLockOnInterface 구현 안 했으면 넘기기
+		if (!Target->Implements<UDWLockOnInterface>())
+		{
+			continue;
+		}
 		
 		// 현재 순회 중인 대상이 현재 LockOn 대상이면 넘기기
-		if (LockOnTarget == Target) continue;
+		if (LockOnTarget == Target)
+		{
+			continue;
+		}
 	
 		FVector2D ScreenPos;
 		if (!IsInCameraViewport(PC, Target, ScreenPos, ViewportSize))
+		{
 			continue;
+		}
 
 		// 양수 - 오른쪽, 음수 - 왼쪽
 		bool bIsAtRight = (ScreenPos.X - LockOnScreenPos.X > 0);
@@ -228,20 +240,24 @@ void UDWPlayerLookComponent::ChangeLockOnTarget(FVector2D InLookVector)
 	if (nullptr == BestTarget)
 		return;
 	
-	// 락온 UI 해제
-	SetLockOnUI(LockOnTarget, false);
-	
 	LockOnTarget = BestTarget;
-	
-	// 락온 UI 생성
-	SetLockOnUI(LockOnTarget, true);
 }
 
-void UDWPlayerLookComponent::UpdateLockOnRotation(float DeltaSeconds)
+void UDWPlayerLookComponent::UpdateLockOn(float DeltaTime)
 {
-	if (nullptr == LockOnTarget) return;
+	if (!IsValid(LockOnTarget)) return;
 	
-	FVector DesiredLookDir = LockOnTarget->GetActorLocation() - Owner->GetActorLocation();
+	if (USceneComponent* Anchor = IDWLockOnInterface::ResolveLockOnAnchorComponent(LockOnTarget))
+	{
+		const FVector AnchorLocation = Anchor->GetComponentLocation();
+		UpdateLockOnRotation(DeltaTime, AnchorLocation);
+		UpdateLockOnWidgetLocation(AnchorLocation);
+	}
+}
+
+void UDWPlayerLookComponent::UpdateLockOnRotation(float DeltaTime, FVector AnchorLocation)
+{
+	FVector DesiredLookDir = AnchorLocation - Owner->GetActorLocation();
 	FRotator DesiredLookRot = DesiredLookDir.Rotation();
 	FRotator ControlRot = Owner->GetControlRotation();
 
@@ -255,8 +271,13 @@ void UDWPlayerLookComponent::UpdateLockOnRotation(float DeltaSeconds)
 	float BoundaryYaw = DesiredLookRot.Yaw - FMath::Sign(YawDiff) * LockOnYawBoundary;
 	FRotator BoundaryRot = FRotator(DesiredLookRot.Pitch, BoundaryYaw, DesiredLookRot.Roll);
 
-	FRotator InterpRot = FMath::RInterpTo(ControlRot, BoundaryRot, DeltaSeconds, 10.f);
+	FRotator InterpRot = FMath::RInterpTo(ControlRot, BoundaryRot, DeltaTime, 10.f);
 	Owner->GetController()->SetControlRotation(InterpRot);
+}
+
+void UDWPlayerLookComponent::UpdateLockOnWidgetLocation(FVector AnchorLocation)
+{
+	LockOnWidgetComponent->SetWorldLocation(AnchorLocation);
 }
 
 void UDWPlayerLookComponent::FaceToForward(float DeltaSeconds)
@@ -318,6 +339,17 @@ bool UDWPlayerLookComponent::FindLockOnTarget(const TArray<FOverlapResult>& InEn
 	{
 		// 카메라 가운데에 가장 가까운 액터 정하기
 		AActor* Target = OverlapResult.GetActor();
+		if (!IsValid(Target))
+		{
+			continue;
+		}
+		
+		// IDWLockOnInterface 구현 안 했으면 넘기기
+		if (!Target->Implements<UDWLockOnInterface>())
+		{
+			continue;
+		}
+		
 		FVector2D ScreenPos;
 		if (!IsInCameraViewport(PC, Target, ScreenPos, ViewportSize))
 			continue;

@@ -19,6 +19,7 @@ public:
 	ADWPlayerCharacter();
 	
 protected:
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 	
 public:
@@ -55,6 +56,9 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
 	TObjectPtr<class UDWPlayerCombatComponent> PlayerCombatComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LockOn")
+	TObjectPtr<class UWidgetComponent> LockOnWidgetComponent;
 	
 #if WITH_EDITOR
 public:

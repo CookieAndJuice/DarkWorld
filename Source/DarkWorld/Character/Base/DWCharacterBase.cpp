@@ -13,17 +13,6 @@
 ADWCharacterBase::ADWCharacterBase()
 {
 	GetMesh()->SetCollisionProfileName(TEXT("NoCollision"));
-	
-	LockOnWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("LockOnWidgetComponent"));
-	LockOnWidgetComponent->SetupAttachment(GetRootComponent());
-	LockOnWidgetComponent->SetVisibility(false);
-	LockOnWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
-	LockOnWidgetComponent->SetDrawSize(FVector2D(50, 50));
-}
-
-void ADWCharacterBase::SetLockOnUIVisibility(bool bIsVisible)
-{
-	LockOnWidgetComponent->SetVisibility(bIsVisible);
 }
 
 #if WITH_EDITOR

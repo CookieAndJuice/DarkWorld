@@ -16,6 +16,7 @@
 #include "DWPlayerStatComponent.h"
 #include "Character/Base/DWCharacterStatComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Helper/DWCollisionName.h"
 #include "Helper/LogDebugger.h"
 
@@ -27,6 +28,13 @@ ADWPlayerCharacter::ADWPlayerCharacter()
 	PlayerStatComponent = CreateDefaultSubobject<UDWPlayerStatComponent>(TEXT("PlayerStatComponent"));
 	PlayerCombatComponent = CreateDefaultSubobject<UDWPlayerCombatComponent>(TEXT("PlayerCombatComponent"));
 	PlayerLookComponent = CreateDefaultSubobject<UDWPlayerLookComponent>(TEXT("PlayerLookComponent"));
+	
+	// LockOn Widget
+	LockOnWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("LockOnWidgetComponent"));
+	LockOnWidgetComponent->SetupAttachment(RootComponent);
+	LockOnWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	LockOnWidgetComponent->SetVisibility(false);
+	LockOnWidgetComponent->SetDrawSize(FVector2D(30, 30));
 	
 	// SpringArm & Camera
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
@@ -47,6 +55,13 @@ ADWPlayerCharacter::ADWPlayerCharacter()
 	}
 	
 	AutoPossessPlayer = EAutoReceiveInput::Type::Player0;
+}
+
+void ADWPlayerCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+
+	PlayerLookComponent->SetLockOnWidgetComponent(LockOnWidgetComponent);
 }
 
 void ADWPlayerCharacter::BeginPlay()

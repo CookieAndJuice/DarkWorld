@@ -8,24 +8,16 @@
 #include "DWCharacterBase.generated.h"
 
 UCLASS()
-class DARKWORLD_API ADWCharacterBase : public ACharacter, public IDWLockOnInterface
+class DARKWORLD_API ADWCharacterBase : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
 	ADWCharacterBase();
 	
-	virtual void SetLockOnUIVisibility(bool bIsVisible) override;
-	
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Data")
 	TObjectPtr<class UDWCharacterAppearanceData> CharacterAppearanceData;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LockOn")
-	TObjectPtr<class UWidgetComponent> LockOnWidgetComponent;
-	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LockOn")
-	TSubclassOf<class UUserWidget> LockOnUI;
 	
 #if WITH_EDITOR
 public:

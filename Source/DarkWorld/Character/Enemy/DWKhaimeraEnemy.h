@@ -9,7 +9,7 @@
 #include "DWKhaimeraEnemy.generated.h"
 
 UCLASS()
-class DARKWORLD_API ADWKhaimeraEnemy : public ADWCharacterBase, public IDWEnemyAIInterface
+class DARKWORLD_API ADWKhaimeraEnemy : public ADWCharacterBase, public IDWEnemyAIInterface, public IDWLockOnInterface
 {
 	GENERATED_BODY()
 
@@ -32,6 +32,7 @@ public:
 	virtual class UBlackboardData* GetBlackboardData() const override { return BlackboardData; }
 	virtual void SetAIAttackDelegate(const FAICharacterAttackFinished& InOnAttackFinished) override;
 	virtual void AttackByAI() override;
+	virtual USceneComponent* GetLockOnAnchorComponent() const { return LockOnAnchorComponent; };
 	
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
@@ -39,6 +40,9 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
 	TObjectPtr<class UDWEnemyCombatComponent> EnemyCombatComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
+	TObjectPtr<class USceneComponent> LockOnAnchorComponent;
 	
 protected:
 	// UI

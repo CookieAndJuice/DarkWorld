@@ -26,6 +26,8 @@ ADWKhaimeraEnemy::ADWKhaimeraEnemy()
 	
 	EnemyStatComponent = CreateDefaultSubobject<UDWEnemyStatComponent>(TEXT("EnemyStatComponent"));
 	EnemyCombatComponent = CreateDefaultSubobject<UDWEnemyCombatComponent>(TEXT("EnemyCombatComponent"));
+	LockOnAnchorComponent = CreateDefaultSubobject<USceneComponent>(TEXT("LockOnAnchorComponent"));
+	LockOnAnchorComponent->SetupAttachment(RootComponent);
 	
 	AIControllerClass = ADWAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;

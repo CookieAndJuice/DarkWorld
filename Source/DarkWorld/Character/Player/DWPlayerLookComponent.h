@@ -24,6 +24,7 @@ public:
 	
 	virtual void SetInputBinding(class UEnhancedInputComponent* InputComponent) override;
 	bool GetIsLockOn() const { return bIsLockOn; }
+	void SetLockOnWidgetComponent(class UWidgetComponent* InWidgetComponent);
 	
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta=(AllowPrivateAccess="true"))
@@ -41,11 +42,12 @@ protected:
 	// 락온 함수
 	void LockOnCamera();
 	void LockOffCamera();
-	void SetLockOnUI(AActor* Target, bool bVisible);
 	void ChangeLockOnTarget(FVector2D InLookVector);
 	
 	// TickComponent 호출 함수
-	void UpdateLockOnRotation(float DeltaSeconds);
+	void UpdateLockOn(float DeltaTime);
+	void UpdateLockOnRotation(float DeltaTime, FVector AnchorLocation);
+	void UpdateLockOnWidgetLocation(FVector AnchorLocation);
 	void FaceToForward(float DeltaSeconds);
 	
 	// 헬퍼 함수
@@ -56,6 +58,8 @@ protected:
 private:
 	UPROPERTY()
 	TObjectPtr<AActor> LockOnTarget;
+	UPROPERTY()
+	TObjectPtr<class UWidgetComponent> LockOnWidgetComponent;
 	
 	// 부울 값
 	bool bIsLockOn = false;
