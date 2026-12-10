@@ -4,6 +4,7 @@
 #include "Character/Player/DWPlayerCharacter.h"
 
 #include "DWPlayerCombatComponent.h"
+#include "DWPlayerLockOnComponent.h"
 #include "DWPlayerLookComponent.h"
 #include "Data/DWCharacterAppearanceData.h"
 #include "Camera/CameraComponent.h"
@@ -25,9 +26,10 @@ ADWPlayerCharacter::ADWPlayerCharacter()
 	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_DWPLAYERCAPSULE);
 	
 	PlayerMoveComponent = CreateDefaultSubobject<UDWPlayerMoveComponent>(TEXT("PlayerMoveComponent"));
+	PlayerLookComponent = CreateDefaultSubobject<UDWPlayerLookComponent>(TEXT("PlayerLookComponent"));
+	PlayerLockOnComponent = CreateDefaultSubobject<UDWPlayerLockOnComponent>(TEXT("PlayerLockOnComponent"));
 	PlayerStatComponent = CreateDefaultSubobject<UDWPlayerStatComponent>(TEXT("PlayerStatComponent"));
 	PlayerCombatComponent = CreateDefaultSubobject<UDWPlayerCombatComponent>(TEXT("PlayerCombatComponent"));
-	PlayerLookComponent = CreateDefaultSubobject<UDWPlayerLookComponent>(TEXT("PlayerLookComponent"));
 	
 	// LockOn Widget
 	LockOnWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("LockOnWidgetComponent"));
@@ -61,7 +63,8 @@ void ADWPlayerCharacter::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
-	PlayerLookComponent->SetLockOnWidgetComponent(LockOnWidgetComponent);
+	PlayerLookComponent->SetLockOnComponent(PlayerLockOnComponent);
+	PlayerLockOnComponent->SetLockOnWidgetComponent(LockOnWidgetComponent);
 }
 
 void ADWPlayerCharacter::BeginPlay()
@@ -92,13 +95,14 @@ void ADWPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	{
 		PlayerMoveComponent->SetInputBinding(EIC);
 		PlayerLookComponent->SetInputBinding(EIC);
+		PlayerLockOnComponent->SetInputBinding(EIC);
 		PlayerCombatComponent->SetInputBinding(EIC);
 	}
 }
 
 bool ADWPlayerCharacter::GetIsLockOn() const
 {
-	return PlayerLookComponent->GetIsLockOn();
+	return PlayerLockOnComponent->GetIsLockOn();
 }
 
 void ADWPlayerCharacter::ChangeCanCombo() const

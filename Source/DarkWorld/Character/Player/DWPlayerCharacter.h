@@ -52,6 +52,9 @@ protected:
 	TObjectPtr<class UDWPlayerLookComponent> PlayerLookComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
+	TObjectPtr<class UDWPlayerLockOnComponent> PlayerLockOnComponent;
+		
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
 	TObjectPtr<class UDWPlayerStatComponent> PlayerStatComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
